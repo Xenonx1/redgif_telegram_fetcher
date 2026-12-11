@@ -1,3 +1,4 @@
+import asyncio
 import os
 import logging
 import threading
@@ -192,6 +193,8 @@ async def inline(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 def main():
+    # Python 3.14 no longer creates an event loop implicitly
+    asyncio.set_event_loop(asyncio.new_event_loop())
     threading.Thread(target=serve_health, daemon=True).start()
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
