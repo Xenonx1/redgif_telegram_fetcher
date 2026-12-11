@@ -76,6 +76,7 @@ class RedGifs:
                 f"{API}/gifs/search",
                 params={
                     "search_text": text,
+                    "type": "g",  # gifs; without it the API may ignore the search term
                     "order": "trending",
                     "count": PAGE_SIZE,
                     "page": page,
@@ -186,6 +187,9 @@ async def inline(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         await q.answer([], cache_time=0)
         return
 
+    gifs = data.get("gifs", [])
+    log.info("search %r page=%s total=%s first=%s", text, page, data.get("total"),
+             gifs[0]["id"] if gifs else None)
     results = [r for r in (build_result(g, view) for g in data.get("gifs", [])) if r]
     # Telegram calls us again with next_offset when the user scrolls to the end
     next_offset = str(page + 1) if page < data.get("pages", 0) else ""
